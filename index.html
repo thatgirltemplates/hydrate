@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hydration Tracker</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  font-family: 'Inter', sans-serif;
+  background: transparent;
+  overflow: hidden;
+}
+
+.widget-wrapper {
+  max-width: 420px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Cards */
+.header-card,
+.progress-card,
+.stats-card {
+  background: linear-gradient(135deg, #e3f2f7, #d6ebf5);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 3px 12px rgba(50,70,90,0.06);
+}
+
+.progress-card,
+.stats-card {
+  background: #ffffff;
+}
+
+/* Header */
+.header-icon {
+  font-size: 22px;
+  text-align: center;
+}
+.header-title {
+  font-family: 'Cormorant Garamond', serif;
+  text-align: center;
+  font-size: 22px;
+  margin-top: 4px;
+}
+.header-subtitle {
+  text-align: center;
+  font-size: 10px;
+  color: #5a7a8a;
+}
+
+/* Progress */
+.section-label {
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #5a7a8a;
+  margin-bottom: 10px;
+}
+
+.glasses-display {
+  text-align: center;
+}
+.glasses-count {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 40px;
+}
+
+.progress-bar-container {
+  width: 100%;
+  height: 6px;
+  background: rgba(90,122,138,0.12);
+  border-radius: 10px;
+  margin-top: 8px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #5a9fb5, #4a8fa5);
+  transition: width .3s ease;
+}
+
+.progress-text {
+  text-align: center;
+  font-size: 11px;
+  margin-top: 6px;
+  color: #5a7a8a;
+}
+
+.water-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.water-glass {
+  aspect-ratio: 1;
+  background: rgba(90,159,181,0.12);
+  border-radius: 10px;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.water-glass.filled {
+  background: linear-gradient(135deg, #5a9fb5, #4a8fa5);
+  color: white;
+}
+
+/* Buttons */
+.action-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.action-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 12px;
+  color: white;
+  cursor: pointer;
+  background: linear-gradient(135deg, #5a9fb5, #4a8fa5);
+}
+
+.action-btn.secondary {
+  background: linear-gradient(135deg, #7aa8b8, #6a98a8);
+}
+
+/* Message */
+.message {
+  text-align: center;
+  font-size: 11px;
+  opacity: 0;
+  margin-top: 8px;
+  transition: opacity .3s ease;
+}
+
+.message.visible { opacity: 1; }
+
+/* Stats */
+.stats-card {
+  text-align: center;
+}
+
+.stat-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+}
+
+.stat-label {
+  font-size: 10px;
+  color: #5a7a8a;
+}
+</style>
+</head>
+
+<body>
+<div class="widget-wrapper">
+
+  <!-- Header -->
+  <div class="header-card">
+    <div class="header-icon">💧</div>
+    <div class="header-title">Daily Hydration</div>
+    <div class="header-subtitle">Stay refreshed, stay radiant</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-card">
+    <div class="section-label">Daily Goal</div>
+
+    <div class="glasses-display">
+      <div class="glasses-count"><span id="glassesCount">0</span>/8</div>
+      <div class="glasses-label">glasses today</div>
+    </div>
+
+    <div class="progress-bar-container">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+
+    <div class="progress-text" id="progressText">0% complete</div>
+
+    <div class="water-grid">
+      <div class="water-glass">💧</div>
+      <div class="water-glass">💧</div>
+      <div class="water-glass">💧</div>
+      <div class="water-glass">💧</div>
+      <div class="water-glass">💧</div>
+      <div class="water-glass">💧</div>
+      <div class="water-glass">💧</div>
+      <div class="water-glass">💧</div>
+    </div>
+
+    <div class="action-buttons">
+      <button class="action-btn" id="addBtn">➕ Add Glass</button>
+      <button class="action-btn secondary" id="resetBtn">↺ Reset Day</button>
+    </div>
+
+    <div class="message" id="message"></div>
+  </div>
+
+  <!-- Glasses Left -->
+  <div class="stats-card">
+    <div class="stat-value" id="remainingValue">8</div>
+    <div class="stat-label">Glasses Left</div>
+  </div>
+
+</div>
+
+<script>
+const DAILY_GOAL = 8;
+
+let hydrationData = JSON.parse(localStorage.getItem("hydrationData")) || {};
+
+function todayKey() {
+  return new Date().toISOString().split("T")[0];
+}
+
+function updateUI() {
+  const today = todayKey();
+  const count = hydrationData[today] || 0;
+
+  document.getElementById("glassesCount").textContent = count;
+
+  const percent = Math.min((count / DAILY_GOAL) * 100, 100);
+  document.getElementById("progressBar").style.width = percent + "%";
+  document.getElementById("progressText").textContent =
+    Math.round(percent) + "% complete";
+
+  document.querySelectorAll(".water-glass").forEach((g, i) =>
+    g.classList.toggle("filled", i < count)
+  );
+
+  document.getElementById("remainingValue").textContent =
+    Math.max(DAILY_GOAL - count, 0);
+}
+
+function addGlass() {
+  const today = todayKey();
+  const current = hydrationData[today] || 0;
+
+  if (current >= DAILY_GOAL) return;
+
+  hydrationData[today] = current + 1;
+  save();
+  updateUI();
+}
+
+function resetDay() {
+  hydrationData[todayKey()] = 0;
+  save();
+  updateUI();
+}
+
+function save() {
+  localStorage.setItem("hydrationData", JSON.stringify(hydrationData));
+}
+
+document.getElementById("addBtn").onclick = addGlass;
+document.getElementById("resetBtn").onclick = resetDay;
+
+updateUI();
+</script>
+
+</body>
+</html>
